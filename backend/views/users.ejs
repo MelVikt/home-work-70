@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Користувачі</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+</head>
+<body data-theme="<%= theme %>">
+  <h1 class="heading">Список авторів</h1>
+
+  <ul class="content-list">
+    <% users.forEach(user => { %>
+      <li class="list-item"><a href="/users/<%= user._id %>"><%= user.name %></a></li>
+    <% }) %>
+  </ul>
+
+<div class="pagination">
+  <a href="/users?page=<%= page === 1 ? totalPages : page - 1 %>" class="page-link">&laquo</a>
+
+  <% if (page === 1) { %>
+    <span class="page-number current">1</span>
+  <% } else { %>
+    <a href="/users?page=1" class="page-link">1</a>
+  <% } %>
+
+  <% 
+    let start = Math.max(2, page - 2);
+    let end = Math.min(totalPages - 1, page + 2);
+
+    if (page <= 3) {
+      end = Math.min(totalPages - 1, 5);
+    }
+
+    if (page >= totalPages - 2) {
+      start = Math.max(2, totalPages - 4);
+    }
+
+    if (start > 2) { %>
+      <span class="dots">...</span>
+  <% } %>
+
+  <% for(let i = start; i <= end; i++) { %>
+    <% if (i === page) { %>
+      <span><%= i %></span>
+    <% } else { %>
+      <a href="/users?page=<%= i %>" class="page-link"><%= i %></a>
+    <% } %>
+  <% } %>
+
+  <% 
+  if (end < totalPages - 1) { %>
+    <span class="dots">...</span>
+  <% } %>
+
+  <% if (totalPages > 1) { %>
+    <% if (page === totalPages) { %>
+      <span class="page-number current"><%= totalPages %></span>
+    <% } else { %>
+      <a href="/users?page=<%= totalPages %>" class="page-link"><%= totalPages %></a>
+    <% } %>
+  <% } %>
+
+  <a href="/users?page=<%= page === totalPages ? 1 : page + 1 %>" class="page-link">&raquo</a>
+</div>
+
+  <a class="action-link" href="/users/manage">Керування користувачами</a>
+  <a class="action-link" href="/">На головну</a>
+
+<form action="/toggle-theme" method="POST" class="theme-toggle-form">
+  <input type="hidden" name="returnTo" value="<%= req.originalUrl %>">
+  <button type="submit">
+    Перемкнути на <%= theme === 'dark' ? 'світлу' : 'темну' %> тему
+  </button>
+</form>
+</body>
+</html>
